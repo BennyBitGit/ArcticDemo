@@ -2,29 +2,138 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="se.lu.ics.controllers.ProjectController" spacing="10">
+      fx:controller="se.lu.ics.controllers.ProjectController" spacing="12">
     <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <VBox fx:id="vBoxContent" spacing="10" VBox.vgrow="ALWAYS">
-        <Button text="Show all projects" onAction="#handleShowAllProjects"/>
-        <TableView fx:id="tableViewProjects" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="tableColumnProjectId" text="Project ID" prefWidth="100"/>
-                <TableColumn fx:id="tableColumnName" text="Name" prefWidth="250"/>
-                <TableColumn fx:id="tableColumnStartDate" text="Start date" prefWidth="120"/>
-                <TableColumn fx:id="tableColumnEndDate" text="End date" prefWidth="120"/>
-            </columns>
-        </TableView>
-        <Label fx:id="labelTotalHours"/>
-    </VBox>
+    <HBox fx:id="hBoxContent" spacing="16" VBox.vgrow="ALWAYS">
 
-    <Label fx:id="labelErrorMessage" textFill="red" wrapText="true"/>
+        <!-- Left: two forms, one for the project and one for its consultants.
+             The ScrollPane adds a scroll bar if the window is too small to show both. -->
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="340" minWidth="320">
+        <VBox spacing="16">
+            <VBox styleClass="card" spacing="6">
+                <Label fx:id="labelFormTitle" text="New project" styleClass="card-title" wrapText="true"/>
+                <Label text="Click a project in the table to edit or remove it." styleClass="hint" wrapText="true"/>
+
+                <Label text="Project name *" styleClass="field-label"/>
+                <TextField fx:id="textFieldName"/>
+                <Label text="Start date *" styleClass="field-label"/>
+                <!-- editable="false": dates are picked in the calendar, so no invalid text is possible -->
+                <DatePicker fx:id="datePickerStartDate" editable="false" maxWidth="Infinity"/>
+                <Label text="End date (leave empty if the project is ongoing)" styleClass="field-label" wrapText="true"/>
+                <HBox spacing="6">
+                    <DatePicker fx:id="datePickerEndDate" editable="false" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button text="✕" onAction="#handleClearEndDate"/>
+                </HBox>
+
+                <VBox spacing="8">
+                    <padding>
+                        <Insets top="12"/>
+                    </padding>
+                    <Button text="Register new project" styleClass="button-primary" maxWidth="Infinity"
+                            onAction="#handleRegisterProject"/>
+                    <HBox spacing="8">
+                        <Button fx:id="buttonUpdate" text="Save changes" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                onAction="#handleUpdateProject"/>
+                        <Button fx:id="buttonRemove" text="Remove" styleClass="button-danger"
+                                onAction="#handleRemoveProject"/>
+                        <Button text="Clear" onAction="#handleClearForm"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <VBox styleClass="card" spacing="6">
+                <Label text="Staff the selected project" styleClass="card-title"/>
+                <Label text="Add a consultant, or click one in the lower table to change their hours."
+                       styleClass="hint" wrapText="true"/>
+                <Label text="Consultant" styleClass="field-label"/>
+                <ComboBox fx:id="comboBoxConsultant" promptText="Choose a consultant" maxWidth="Infinity"
+                          onShowing="#handleLoadConsultants"/>
+                <Label text="Hours worked *" styleClass="field-label"/>
+                <TextField fx:id="textFieldHours" promptText="0"/>
+                <VBox spacing="8">
+                    <padding>
+                        <Insets top="12"/>
+                    </padding>
+                    <Button fx:id="buttonAddMember" text="Add to project" styleClass="button-primary"
+                            maxWidth="Infinity" onAction="#handleAddConsultantToProject"/>
+                    <Button fx:id="buttonUpdateHours" text="Save hours of selected consultant" maxWidth="Infinity"
+                            onAction="#handleUpdateHours"/>
+                </VBox>
+            </VBox>
+        </VBox>
+        </ScrollPane>
+
+        <!-- Right: the projects and the consultants of the selected project -->
+        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+            <Label text="Projects" styleClass="card-title"/>
+            <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+                <TextField fx:id="textFieldProjectId" promptText="Project ID" prefWidth="110"
+                           onAction="#handleFindProjectById"/>
+                <Button text="Find by ID" onAction="#handleFindProjectById"/>
+                <Button text="Show all" onAction="#handleShowAllProjects"/>
+                <Button text="Projects with every consultant" onAction="#handleShowProjectsWithAllConsultants"/>
+            </FlowPane>
+            <TableView fx:id="tableViewProjects" VBox.vgrow="ALWAYS" prefHeight="200"
+                       onMouseClicked="#handleProjectSelected" onKeyReleased="#handleProjectSelected">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
+                <placeholder>
+                    <Label text="No projects to show." styleClass="hint"/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="tableColumnProjectId" text="Project ID" prefWidth="90"/>
+                    <TableColumn fx:id="tableColumnName" text="Name" prefWidth="260"/>
+                    <TableColumn fx:id="tableColumnStartDate" text="Start date" prefWidth="120"/>
+                    <TableColumn fx:id="tableColumnEndDate" text="End date" prefWidth="120"/>
+                </columns>
+            </TableView>
+            <Label fx:id="labelTotalHours" styleClass="summary"/>
+
+            <Label fx:id="labelMembersTitle" styleClass="card-subtitle">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+            </Label>
+            <TableView fx:id="tableViewMembers" VBox.vgrow="ALWAYS" prefHeight="200"
+                       onMouseClicked="#handleMemberSelected" onKeyReleased="#handleMemberSelected">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
+                <placeholder>
+                    <Label text="Select a project above to see its consultants." styleClass="hint"/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="tableColumnMemberId" text="Employee ID" prefWidth="100"/>
+                    <TableColumn fx:id="tableColumnMemberFirstName" text="First name" prefWidth="140"/>
+                    <TableColumn fx:id="tableColumnMemberLastName" text="Last name" prefWidth="140"/>
+                    <TableColumn fx:id="tableColumnMemberTitle" text="Title" prefWidth="180"/>
+                    <TableColumn fx:id="tableColumnMemberHours" text="Hours worked" prefWidth="110"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </HBox>
+
+    <StackPane alignment="CENTER_LEFT">
+        <Label fx:id="labelInfoMessage" styleClass="message-info" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+        <Label fx:id="labelErrorMessage" styleClass="message-error" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+    </StackPane>
 </VBox>

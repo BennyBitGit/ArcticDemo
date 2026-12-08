@@ -13,6 +13,8 @@ public class DaoException extends RuntimeException {
     private static final int ERROR_CONSTRAINT_BROKEN = 547;
     private static final int ERROR_VALUE_MISSING = 515;
     private static final int ERROR_LOGIN_FAILED = 18456;
+    private static final int ERROR_TEXT_TOO_LONG = 2628;
+    private static final int ERROR_TEXT_TOO_LONG_OLD_VERSION = 8152;
 
     /**
      * Use this when the problem is not an SQLException, for example "no consultant found".
@@ -36,10 +38,14 @@ public class DaoException extends RuntimeException {
         int errorCode = e.getErrorCode();
 
         if (errorCode == ERROR_DUPLICATE_KEY || errorCode == ERROR_DUPLICATE_UNIQUE_INDEX) {
-            return "A row with the same key already exists.";
+            return "It already exists (for example, the consultant is already on this project).";
         }
         if (errorCode == ERROR_CONSTRAINT_BROKEN) {
-            return "The data breaks a rule in the database (a foreign key or check constraint).";
+            return "The data breaks a rule in the database (for example, negative hours, a milestone "
+                    + "before 2022-01-01, an end date before the start date, or a project that no longer exists).";
+        }
+        if (errorCode == ERROR_TEXT_TOO_LONG || errorCode == ERROR_TEXT_TOO_LONG_OLD_VERSION) {
+            return "One of the texts is too long.";
         }
         if (errorCode == ERROR_VALUE_MISSING) {
             return "A required value is missing.";

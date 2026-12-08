@@ -12,6 +12,7 @@ import se.lu.ics.controllers.MainController;
  */
 public class App extends Application {
     private static final String MAIN_VIEW_PATH = "/fxml/MainView.fxml";
+    private static final String STYLESHEET_PATH = "/css/style.css";
     private static final String WINDOW_TITLE = "ArcticByte";
 
     @Override
@@ -23,8 +24,14 @@ public class App extends Application {
         MainController mainController = loader.getController();
         mainController.setHostServices(getHostServices());
 
+        Scene scene = new Scene(root, 1200, 800);
+        // The stylesheet decides colours, fonts and the look of buttons for all views
+        scene.getStylesheets().add(getClass().getResource(STYLESHEET_PATH).toExternalForm());
+
         primaryStage.setTitle(WINDOW_TITLE);
-        primaryStage.setScene(new Scene(root, 900, 600));
+        primaryStage.setScene(scene);
+        primaryStage.setMinWidth(1000);
+        primaryStage.setMinHeight(700);
         primaryStage.show();
     }
 

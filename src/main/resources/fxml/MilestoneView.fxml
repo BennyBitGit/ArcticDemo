@@ -3,32 +3,83 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="se.lu.ics.controllers.MilestoneController" spacing="10">
+      fx:controller="se.lu.ics.controllers.MilestoneController" spacing="12">
     <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <VBox fx:id="vBoxContent" spacing="10" VBox.vgrow="ALWAYS">
-        <HBox spacing="10">
-            <ComboBox fx:id="comboBoxProject" promptText="Choose a project" prefWidth="250"/>
-            <Button text="Show milestones" onAction="#handleShowMilestones"/>
-            <Button text="Refresh projects" onAction="#handleRefreshProjects"/>
-        </HBox>
-        <TableView fx:id="tableViewMilestones" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="tableColumnMilestoneId" text="Milestone ID" prefWidth="100"/>
-                <TableColumn fx:id="tableColumnName" text="Name" prefWidth="250"/>
-                <TableColumn fx:id="tableColumnDate" text="Date" prefWidth="120"/>
-            </columns>
-        </TableView>
-    </VBox>
+    <HBox fx:id="hBoxContent" spacing="16" VBox.vgrow="ALWAYS">
 
-    <Label fx:id="labelErrorMessage" textFill="red" wrapText="true"/>
+        <!-- Left: choose a project and add milestones to it -->
+        <VBox styleClass="card" spacing="6" prefWidth="320" minWidth="300">
+            <Label text="Project" styleClass="card-title"/>
+            <Label text="Choose a project to see its milestones." styleClass="hint" wrapText="true"/>
+            <!-- onAction runs as soon as the user picks a project -->
+            <ComboBox fx:id="comboBoxProject" promptText="Choose a project" maxWidth="Infinity"
+                      onShowing="#handleLoadProjects" onAction="#handleProjectChosen"/>
+
+            <Separator>
+                <padding>
+                    <Insets top="10" bottom="10"/>
+                </padding>
+            </Separator>
+
+            <Label text="New milestone" styleClass="card-subtitle"/>
+            <Label text="Milestone name *" styleClass="field-label"/>
+            <TextField fx:id="textFieldName" onAction="#handleAddMilestone"/>
+            <Label text="Date * (2022-01-01 or later)" styleClass="field-label"/>
+            <DatePicker fx:id="datePickerDate" editable="false" maxWidth="Infinity"/>
+            <VBox>
+                <padding>
+                    <Insets top="12"/>
+                </padding>
+                <Button fx:id="buttonAdd" text="Add milestone to project" styleClass="button-primary"
+                        maxWidth="Infinity" onAction="#handleAddMilestone"/>
+            </VBox>
+        </VBox>
+
+        <!-- Right: the milestones of the chosen project -->
+        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+            <Label fx:id="labelMilestonesTitle" text="Milestones" styleClass="card-title"/>
+            <TableView fx:id="tableViewMilestones" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
+                <placeholder>
+                    <Label fx:id="labelTablePlaceholder" text="Choose a project to see its milestones."
+                           styleClass="hint"/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="tableColumnMilestoneId" text="Milestone ID" prefWidth="110"/>
+                    <TableColumn fx:id="tableColumnName" text="Name" prefWidth="320"/>
+                    <TableColumn fx:id="tableColumnDate" text="Date" prefWidth="140"/>
+                </columns>
+            </TableView>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label fx:id="labelMilestoneCount" styleClass="summary"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="buttonRemove" text="Remove selected milestone" styleClass="button-danger"
+                        onAction="#handleRemoveMilestone"/>
+            </HBox>
+        </VBox>
+    </HBox>
+
+    <StackPane alignment="CENTER_LEFT">
+        <Label fx:id="labelInfoMessage" styleClass="message-info" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+        <Label fx:id="labelErrorMessage" styleClass="message-error" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+    </StackPane>
 </VBox>

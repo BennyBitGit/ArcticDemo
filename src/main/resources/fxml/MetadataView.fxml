@@ -5,21 +5,43 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="se.lu.ics.controllers.MetadataController" spacing="10">
+      fx:controller="se.lu.ics.controllers.MetadataController" spacing="12">
     <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <VBox fx:id="vBoxContent" spacing="10" VBox.vgrow="ALWAYS">
-        <!-- Add one button per metadata question here -->
-        <HBox spacing="10">
-            <Button text="All column names" onAction="#handleShowColumnNames"/>
-        </HBox>
-        <ListView fx:id="listViewMetadata" VBox.vgrow="ALWAYS"/>
-    </VBox>
+    <HBox fx:id="hBoxContent" spacing="16" VBox.vgrow="ALWAYS">
 
-    <Label fx:id="labelErrorMessage" textFill="red" wrapText="true"/>
+        <!-- Left: one button per question about the database -->
+        <VBox styleClass="card" spacing="8" prefWidth="320" minWidth="300">
+            <Label text="Database info" styleClass="card-title"/>
+            <Label text="Information about how the database is built, not the data in it. Pick a question:"
+                   styleClass="hint" wrapText="true"/>
+            <Button text="All column names" maxWidth="Infinity" onAction="#handleShowColumnNames"/>
+            <Button text="Primary key constraints" maxWidth="Infinity" onAction="#handleShowPrimaryKeys"/>
+            <Button text="Check constraints" maxWidth="Infinity" onAction="#handleShowCheckConstraints"/>
+            <Button text="Columns in Consultant that are not integers" maxWidth="Infinity"
+                    onAction="#handleShowNonIntegerColumns"/>
+            <Button text="Table with the most rows" maxWidth="Infinity" onAction="#handleShowLargestTable"/>
+        </VBox>
+
+        <!-- Right: the answer -->
+        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+            <Label fx:id="labelResultTitle" text="Result" styleClass="card-title"/>
+            <ListView fx:id="listViewMetadata" VBox.vgrow="ALWAYS">
+                <placeholder>
+                    <Label text="Pick a question on the left." styleClass="hint"/>
+                </placeholder>
+            </ListView>
+        </VBox>
+    </HBox>
+
+    <StackPane alignment="CENTER_LEFT">
+        <Label fx:id="labelErrorMessage" styleClass="message-error" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+    </StackPane>
 </VBox>

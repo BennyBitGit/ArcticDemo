@@ -24,3 +24,6 @@ src/main/resources/config/config.properties
 .idea/
 *.iml
 .vscode/
+
+# The Excel file connects to the database, so it contains the server address
+excel/*.xlsx

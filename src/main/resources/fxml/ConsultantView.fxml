@@ -2,48 +2,121 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="se.lu.ics.controllers.ConsultantController" spacing="10">
+      fx:controller="se.lu.ics.controllers.ConsultantController" spacing="12">
     <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <!-- Everything except the error label. It is disabled if the database settings are missing. -->
-    <VBox fx:id="vBoxContent" spacing="10" VBox.vgrow="ALWAYS">
-        <Label text="Register a new consultant" style="-fx-font-weight: bold;"/>
-        <HBox spacing="10">
-            <TextField fx:id="textFieldFirstName" promptText="First name"/>
-            <TextField fx:id="textFieldLastName" promptText="Last name"/>
-            <TextField fx:id="textFieldTitle" promptText="Title"/>
-            <Button text="Register" onAction="#handleRegisterConsultant"/>
-        </HBox>
+    <!-- Everything except the messages. It is disabled if the database settings are missing. -->
+    <HBox fx:id="hBoxContent" spacing="16" VBox.vgrow="ALWAYS">
 
-        <Label text="Search" style="-fx-font-weight: bold;"/>
-        <HBox spacing="10">
-            <TextField fx:id="textFieldEmployeeId" promptText="Employee ID" prefWidth="100"/>
-            <Button text="Find by ID" onAction="#handleFindConsultantById"/>
-            <TextField fx:id="textFieldSearchTitle" promptText="Title"/>
-            <Button text="Find by title" onAction="#handleFindConsultantsByTitle"/>
-            <Button text="Show all" onAction="#handleShowAllConsultants"/>
-        </HBox>
+        <!-- Left: the form for one consultant -->
+        <VBox styleClass="card" spacing="6" prefWidth="320" minWidth="300">
+            <Label fx:id="labelFormTitle" text="New consultant" styleClass="card-title" wrapText="true"/>
+            <Label text="Click a consultant in the table to edit or remove them." styleClass="hint" wrapText="true"/>
 
-        <TableView fx:id="tableViewConsultants" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="tableColumnEmployeeId" text="Employee ID" prefWidth="100"/>
-                <TableColumn fx:id="tableColumnFirstName" text="First name" prefWidth="150"/>
-                <TableColumn fx:id="tableColumnLastName" text="Last name" prefWidth="150"/>
-                <TableColumn fx:id="tableColumnTitle" text="Title" prefWidth="200"/>
-            </columns>
-        </TableView>
-        <Label fx:id="labelConsultantCount"/>
-    </VBox>
+            <Label text="First name *" styleClass="field-label"/>
+            <TextField fx:id="textFieldFirstName"/>
+            <Label text="Last name *" styleClass="field-label"/>
+            <TextField fx:id="textFieldLastName"/>
+            <Label text="Title *" styleClass="field-label"/>
+            <TextField fx:id="textFieldTitle" promptText="For example Software Developer"/>
 
-    <Label fx:id="labelErrorMessage" textFill="red" wrapText="true"/>
+            <Separator>
+                <padding>
+                    <Insets top="6" bottom="6"/>
+                </padding>
+            </Separator>
+
+            <Label text="Add to a project (optional)" styleClass="card-subtitle"/>
+            <Label text="Only used when you register a new consultant." styleClass="hint" wrapText="true"/>
+            <HBox spacing="6">
+                <ComboBox fx:id="comboBoxProject" promptText="No project" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                          onShowing="#handleLoadProjects"/>
+                <Button text="✕" onAction="#handleClearProjectChoice">
+                    <tooltip>
+                        <Tooltip text="Register without a project"/>
+                    </tooltip>
+                </Button>
+            </HBox>
+            <Label text="Hours worked on the project" styleClass="field-label"/>
+            <TextField fx:id="textFieldHours" promptText="0"/>
+
+            <VBox spacing="8">
+                <padding>
+                    <Insets top="12"/>
+                </padding>
+                <Button text="Register new consultant" styleClass="button-primary" maxWidth="Infinity"
+                        onAction="#handleRegisterConsultant"/>
+                <HBox spacing="8">
+                    <Button fx:id="buttonUpdate" text="Save changes" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            onAction="#handleUpdateConsultant"/>
+                    <Button fx:id="buttonRemove" text="Remove" styleClass="button-danger"
+                            onAction="#handleRemoveConsultant"/>
+                    <Button text="Clear" onAction="#handleClearForm"/>
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Right: search and the list of consultants -->
+        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+            <Label text="Consultants" styleClass="card-title"/>
+            <!-- onAction on a TextField runs when the user presses Enter in it -->
+            <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+                <TextField fx:id="textFieldEmployeeId" promptText="Employee ID" prefWidth="110"
+                           onAction="#handleFindConsultantById"/>
+                <Button text="Find by ID" onAction="#handleFindConsultantById"/>
+                <TextField fx:id="textFieldSearchTitle" promptText="Title" prefWidth="170"
+                           onAction="#handleFindConsultantsByTitle"/>
+                <Button text="Find by title" onAction="#handleFindConsultantsByTitle"/>
+                <Button text="Show all" onAction="#handleShowAllConsultants"/>
+            </FlowPane>
+            <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+                <Label text="Quick lists:" styleClass="field-label"/>
+                <Button text="On three projects or fewer" onAction="#handleShowMaxThreeProjects"/>
+                <Button text="Hardest working consultant" onAction="#handleShowHardestWorking"/>
+            </FlowPane>
+
+            <TableView fx:id="tableViewConsultants" VBox.vgrow="ALWAYS"
+                       onMouseClicked="#handleConsultantSelected" onKeyReleased="#handleConsultantSelected">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                </columnResizePolicy>
+                <placeholder>
+                    <Label text="No consultants to show." styleClass="hint"/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="tableColumnEmployeeId" text="Employee ID" prefWidth="100"/>
+                    <TableColumn fx:id="tableColumnFirstName" text="First name" prefWidth="150"/>
+                    <TableColumn fx:id="tableColumnLastName" text="Last name" prefWidth="150"/>
+                    <TableColumn fx:id="tableColumnTitle" text="Title" prefWidth="200"/>
+                </columns>
+            </TableView>
+            <HBox spacing="30">
+                <Label fx:id="labelConsultantCount" styleClass="summary"/>
+                <Label fx:id="labelSelectedHours" styleClass="summary"/>
+            </HBox>
+        </VBox>
+    </HBox>
+
+    <!-- Both messages share the same spot; the controller shows one at a time -->
+    <StackPane alignment="CENTER_LEFT">
+        <Label fx:id="labelInfoMessage" styleClass="message-info" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+        <Label fx:id="labelErrorMessage" styleClass="message-error" visible="false" maxWidth="Infinity"
+               wrapText="true"/>
+    </StackPane>
 </VBox>

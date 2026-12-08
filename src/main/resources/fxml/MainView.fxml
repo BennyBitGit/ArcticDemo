@@ -1,25 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<!-- The main window: a top bar and one tab per part of the application.
+<!-- The main window: a header bar and one tab per part of the application.
      fx:include loads another FXML file, which brings its own controller. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="se.lu.ics.controllers.MainController">
     <top>
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
-            <Label text="ArcticByte" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
-            <Button text="Open Excel file" onAction="#handleOpenExcelFile"/>
-            <Label fx:id="labelErrorMessage" textFill="red"/>
+        <HBox styleClass="header" spacing="16" alignment="CENTER_LEFT">
+            <VBox>
+                <Label text="ArcticByte" styleClass="header-title"/>
+                <Label text="Projects, consultants and milestones" styleClass="header-subtitle"/>
+            </VBox>
+            <!-- An empty Region that grows pushes the next nodes to the right edge -->
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="labelErrorMessage" styleClass="header-error" wrapText="true"/>
+            <Button text="Open Excel file" styleClass="button-primary" onAction="#handleOpenExcelFile">
+                <tooltip>
+                    <Tooltip text="Opens excel/arcticbyte_data.xlsx in Excel"/>
+                </tooltip>
+            </Button>
         </HBox>
     </top>
     <center>
@@ -40,7 +48,7 @@
                         <fx:include source="MilestoneView.fxml"/>
                     </content>
                 </Tab>
-                <Tab text="Metadata">
+                <Tab text="Database info">
                     <content>
                         <fx:include source="MetadataView.fxml"/>
                     </content>

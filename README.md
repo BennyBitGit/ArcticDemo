@@ -36,13 +36,23 @@ src/main/java/
       DaoException.java       error thrown by the DAOs, with a message for the user
       *Dao.java               one DAO per table (all SQL lives here)
     controllers/              one controller per FXML view
-    util/                     ExcelFileOpener
+    util/                     ExcelFileOpener, Dialogs (pop-ups), InputValidator
 src/main/resources/
   fxml/                       the views: MainView plus one view per tab
   config/                     config.properties (your own, not on GitHub) and the example file
 sql/                          schema, logins, test data, metadata queries
 excel/                        the Excel file opened from the application
 ```
+
+## Where each feature is
+
+| Tab | Features |
+|---|---|
+| Consultants | Register (optionally straight onto a project, saved in one transaction), update, remove, find by ID, find by title, show all, count, total hours for the selected consultant, consultants on three projects or fewer, hardest working consultant |
+| Projects | Register, update, remove, find by ID, show all, total hours on all projects, projects with every consultant, consultants on the selected project, add a consultant to the project, update their hours, warning when a project has more than 60 % of all consultants |
+| Milestones | Milestones of a project sorted by date, number of milestones, add a milestone, remove a milestone |
+| Metadata | All column names, primary keys, check constraints, non-integer columns in Consultant, the table with the most rows |
+| Top bar | Open the Excel file |
 
 ## How a button click flows
 
