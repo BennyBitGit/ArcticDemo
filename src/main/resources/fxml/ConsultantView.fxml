@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="se.lu.ics.controllers.ConsultantController" spacing="10">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+
+    <!-- Everything except the error label. It is disabled if the database settings are missing. -->
+    <VBox fx:id="vBoxContent" spacing="10" VBox.vgrow="ALWAYS">
+        <Label text="Register a new consultant" style="-fx-font-weight: bold;"/>
+        <HBox spacing="10">
+            <TextField fx:id="textFieldFirstName" promptText="First name"/>
+            <TextField fx:id="textFieldLastName" promptText="Last name"/>
+            <TextField fx:id="textFieldTitle" promptText="Title"/>
+            <Button text="Register" onAction="#handleRegisterConsultant"/>
+        </HBox>
+
+        <Label text="Search" style="-fx-font-weight: bold;"/>
+        <HBox spacing="10">
+            <TextField fx:id="textFieldEmployeeId" promptText="Employee ID" prefWidth="100"/>
+            <Button text="Find by ID" onAction="#handleFindConsultantById"/>
+            <TextField fx:id="textFieldSearchTitle" promptText="Title"/>
+            <Button text="Find by title" onAction="#handleFindConsultantsByTitle"/>
+            <Button text="Show all" onAction="#handleShowAllConsultants"/>
+        </HBox>
+
+        <TableView fx:id="tableViewConsultants" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="tableColumnEmployeeId" text="Employee ID" prefWidth="100"/>
+                <TableColumn fx:id="tableColumnFirstName" text="First name" prefWidth="150"/>
+                <TableColumn fx:id="tableColumnLastName" text="Last name" prefWidth="150"/>
+                <TableColumn fx:id="tableColumnTitle" text="Title" prefWidth="200"/>
+            </columns>
+        </TableView>
+        <Label fx:id="labelConsultantCount"/>
+    </VBox>
+
+    <Label fx:id="labelErrorMessage" textFill="red" wrapText="true"/>
+</VBox>

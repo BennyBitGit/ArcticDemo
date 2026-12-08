@@ -1,0 +1,8 @@
+# Copy this file to config.properties (in this same folder) and fill in your own values.
+# config.properties is listed in .gitignore, so your password never ends up on GitHub.
+# Use a login without sysadmin or db_owner rights (see sql/create_logins.sql).
+database.server=YOUR_SERVER_ADDRESS
+database.port=1433
+database.name=ArcticByte
+database.user=arcticbyte_app
+database.password=YOUR_PASSWORD
