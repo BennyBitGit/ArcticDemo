@@ -1,0 +1,51 @@
+﻿CONSULTANT (EmployeeID, FirstName, LastName, Title)
+
+
+CK1 = {EmployeeID}
+PK = CK1
+
+
+
+
+PROJECT (ProjectID, Name, StartDate, EndDate)
+
+
+CK1 = {ProjectID}
+PK = CK1
+
+
+
+
+PROJECT_ASSIGNMENT (EmployeeID, ProjectID, HoursWorked)
+
+
+CK1 = {EmployeeID, ProjectID}
+PK = CK1
+FK1 : (EmployeeID) REF CONSULTANT(EmployeeID)
+FK2 : (ProjectID) REF PROJECT(ProjectID)
+
+
+
+
+MILESTONE (MilestoneID, ProjectID, Name, Date)
+
+
+CK1 = {MilestoneID}
+PK = CK1
+FK1 : (ProjectID) REF PROJECT(ProjectID)
+
+
+
+
+
+
+
+
+
+
+
+
+CONSULTANT.FirstName IS NOT NULL
+CONSULTANT.LastName IS NOT NULL
+PROJECT_ASSIGNMENT.HoursWorked >= 0
+MILESTONE.Date >= 2022-01-01
