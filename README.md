@@ -6,7 +6,8 @@ JavaFX application for registering ArcticByte's projects, consultants and milest
 
 1. Run the scripts in `sql/` against SQL Server, in this order:
    `create_tables.sql`, `create_logins.sql` (replace the placeholder passwords first),
-   `insert_test_data.sql`.
+   `insert_test_data.sql`. On a database that already exists, run `add_constraints.sql` (as an
+   administrator) to add the required fields and date rules from the logical data model.
 2. Copy `src/main/resources/config/config.properties.example` to `config.properties` in the
    same folder and fill in your values. `config.properties` is in `.gitignore`: never commit it.
 3. Put the Excel file at `excel/arcticbyte_data.xlsx`.
